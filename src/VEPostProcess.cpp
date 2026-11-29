@@ -93,41 +93,10 @@ namespace vve{
 
         vvh::ComBeginCommandBuffer({cmd});
 
-        VkImageSubresourceRange range {};
-        range.aspectMask    = VK_IMAGE_ASPECT_COLOR_BIT;
-        range.baseMipLevel  = 0;
-        range.levelCount    = 1;
-        range.baseArrayLayer= 0;
-        range.layerCount    = 1;
-
-        // die Library erwartet GENERAL, der Render Pass hinterlässt COLOR_ATTACHMENT_OPTIMAL
-        VkImageMemoryBarrier toGeneral{};
-        toGeneral.sType             = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
-        toGeneral.oldLayout         = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
-        toGeneral.newLayout         = VK_IMAGE_LAYOUT_GENERAL;
-        toGeneral.srcQueueFamilyIndex   = VK_QUEUE_FAMILY_IGNORED;
-        toGeneral.dstQueueFamilyIndex   = VK_QUEUE_FAMILY_IGNORED;
-        toGeneral.image             = image;
-        toGeneral.srcAccessMask     = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
-        toGeneral.dstAccessMask     = VK_ACCESS_TRANSFER_READ_BIT | VK_ACCESS_TRANSFER_WRITE_BIT;
-        toGeneral.subresourceRange  = range;
-
-        vkCmdPipelineBarrier(cmd,
-            VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT,
-            0, 0, nullptr, 0, nullptr, 1, &toGeneral);
-
-        m_pp->apply(cmd, image, image, state().m_currentFrame);
-
-        // zurück, weil ImGui auf Phase 3000 einen renderpass darauf startet
-        VkImageMemoryBarrier toAttachment = toGeneral;
-        toAttachment.oldLayout      = VK_IMAGE_LAYOUT_GENERAL;
-        toAttachment.newLayout      = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
-        toAttachment.srcAccessMask  = VK_ACCESS_TRANSFER_WRITE_BIT;
-        toAttachment.dstAccessMask  = VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_READ_BIT;
-
-        vkCmdPipelineBarrier(cmd,
-            VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
-            0, 0, nullptr, 0, nullptr, 1, &toAttachment);
+        // die Library wechselt das Bild selbst von COLOR_ATTACHMENT_OPTIMAL, in dem der Render Pass es hinterlässt,
+        // nach GENERAL und danach zurück, weil ImGui auf Phase 3000 einen Render Pass darauf startet
+        m_pp->apply(cmd, image, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, image,
+            VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, state().m_currentFrame);
 
         vvh::ComEndCommandBuffer({.m_commandBuffer = cmd});
 
