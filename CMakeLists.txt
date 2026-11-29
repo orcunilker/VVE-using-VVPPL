@@ -85,7 +85,7 @@ include_directories (${viennatypelistlibrary_SOURCE_DIR}/include)
 
 FetchContent_Declare(viennavulkanpostprocessinglibrary
                      GIT_REPOSITORY https://github.com/orcunilker/ViennaVulkanPostProcessingLibrary.git
-                     GIT_TAG v1.0
+                     GIT_TAG v1.0.1
 )
 set(VVPPL_USE_VOLK ON CACHE BOOL "" FORCE) # damit vvppl volk verwendet
 FetchContent_MakeAvailable(viennavulkanpostprocessinglibrary)
