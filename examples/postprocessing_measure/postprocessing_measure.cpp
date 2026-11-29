@@ -4,7 +4,7 @@ import std;
 import VEEngine;
 
 // Measurement copy of the postprocessing example: no input, no GUI, fixed camera.
-// Usage: VVPP_CHAIN=<direct|empty|full> postprocessing_measure <warmup> <frames> [screenshot.png]
+// Usage: VVPP_CHAIN=<direct|empty|full|sharpen> postprocessing_measure <warmup> <frames> [screenshot.png]
 namespace {
 constexpr auto crateTextureRelativePath = "assets/game/crate0/diffuse.png";	
 
@@ -76,8 +76,8 @@ int main(int argc, char **argv) {
 	// Chain from the environment: direct copy without the library, empty chain or full chain
 	const char *chainValue = std::getenv("VVPP_CHAIN");
 	const std::string chain = chainValue != nullptr ? chainValue : "";
-	if (chain != "direct" && chain != "empty" && chain != "full") {
-		std::cerr << "VVPP_CHAIN must be direct, empty or full\n";
+	if (chain != "direct" && chain != "empty" && chain != "full" && chain != "sharpen") {
+		std::cerr << "VVPP_CHAIN must be direct, empty, full or sharpen\n";
 		return 1;
 	}
 
@@ -102,6 +102,11 @@ int main(int argc, char **argv) {
 	// Without a setup the renderer creates no library instance and copies the image itself
 	if (chain == "empty") {
 		render.setPostProcessSetup([](vvppl::PostProcessing &) {});
+	}
+
+	// Only for the screenshot of the sharpening of version 1.1 in the thesis, at its strongest setting
+	if (chain == "sharpen") {
+		render.setPostProcessSetup([](vvppl::PostProcessing &pp) { pp.addSharpen().sharpness = 1.0F; });
 	}
 
 	// All fifteen effects with defaults, matching bench; the library fixes the order.
